@@ -39,13 +39,13 @@
     "datum": "07.12.2026",
     "variant": "O1",
     "nazev": "Těstovinové rizoto z kuřecího masa sypané sýrem, červená řepa",
-    "meal_id": null
+    "meal_id": 47
   },
   {
     "datum": "07.12.2026",
     "variant": "O2",
     "nazev": "Čočka na kyselo, opečený gothaj, chléb, okurka",
-    "meal_id": null
+    "meal_id": 48
   },
   {
     "datum": "07.12.2026",
@@ -57,7 +57,7 @@
     "datum": "08.12.2026",
     "variant": "O1",
     "nazev": "Vepřové na kmíně, dušená rýže, okurkový salát",
-    "meal_id": null
+    "meal_id": 49
   },
   {
     "datum": "08.12.2026",
@@ -69,13 +69,13 @@
     "datum": "08.12.2026",
     "variant": "O3",
     "nazev": "Šopský salát 350g, kaiserka",
-    "meal_id": null
+    "meal_id": 50
   },
   {
     "datum": "09.12.2026",
     "variant": "O1",
     "nazev": "Sekaná pečeně, brambory s petrželkou, mrkvový salát",
-    "meal_id": null
+    "meal_id": 51
   },
   {
     "datum": "09.12.2026",
@@ -87,43 +87,43 @@
     "datum": "09.12.2026",
     "variant": "O3",
     "nazev": "Těstovinový salát s čerstvou zeleninou a sýrem",
-    "meal_id": null
+    "meal_id": 52
   },
   {
     "datum": "10.12.2026",
     "variant": "O1",
     "nazev": "Hamburská kýta, houskový knedlík",
-    "meal_id": null
+    "meal_id": 53
   },
   {
     "datum": "10.12.2026",
     "variant": "O2",
     "nazev": "Zapečené špagety s maso-zeleninovou směsí a sýrem",
-    "meal_id": null
+    "meal_id": 54
   },
   {
     "datum": "10.12.2026",
     "variant": "O3",
     "nazev": "Vajíčkový salát, chléb Pálava",
-    "meal_id": null
+    "meal_id": 55
   },
   {
     "datum": "11.12.2026",
     "variant": "O1",
     "nazev": "Smažená treska, brambory s máslem, obloha",
-    "meal_id": null
+    "meal_id": 56
   },
   {
     "datum": "11.12.2026",
     "variant": "O2",
     "nazev": "Knedlíky s ovocnou náplní, polévané máslem",
-    "meal_id": null
+    "meal_id": 57
   },
   {
     "datum": "11.12.2026",
     "variant": "O3",
     "nazev": "Zeleninový salát s kuřecím popkornem, pěčivo",
-    "meal_id": null
+    "meal_id": 58
   },
   {
     "datum": "14.12.2026",

@@ -238,5 +238,65 @@
     "id": 46,
     "nazev": "Zeleninový salát s cibulovými kroužky, pečivo",
     "obrazek": "images/46.webp"
+  },
+  {
+    "id": 47,
+    "nazev": "Těstovinové rizoto z kuřecího masa sypané sýrem, červená řepa",
+    "obrazek": "images/47.webp"
+  },
+  {
+    "id": 48,
+    "nazev": "Čočka na kyselo, opečený gothaj, chléb, okurka",
+    "obrazek": "images/48.webp"
+  },
+  {
+    "id": 49,
+    "nazev": "Vepřové na kmíně, dušená rýže, okurkový salát",
+    "obrazek": "images/49.webp"
+  },
+  {
+    "id": 50,
+    "nazev": "Šopský salát 350g, kaiserka",
+    "obrazek": "images/50.webp"
+  },
+  {
+    "id": 51,
+    "nazev": "Sekaná pečeně, brambory s petrželkou, mrkvový salát",
+    "obrazek": "images/51.webp"
+  },
+  {
+    "id": 52,
+    "nazev": "Těstovinový salát s čerstvou zeleninou a sýrem",
+    "obrazek": "images/52.webp"
+  },
+  {
+    "id": 53,
+    "nazev": "Hamburská kýta, houskový knedlík",
+    "obrazek": "images/53.webp"
+  },
+  {
+    "id": 54,
+    "nazev": "Zapečené špagety s maso-zeleninovou směsí a sýrem",
+    "obrazek": "images/54.webp"
+  },
+  {
+    "id": 55,
+    "nazev": "Vajíčkový salát, chléb Pálava",
+    "obrazek": "images/55.webp"
+  },
+  {
+    "id": 56,
+    "nazev": "Smažená treska, brambory s máslem, obloha",
+    "obrazek": "images/56.webp"
+  },
+  {
+    "id": 57,
+    "nazev": "Knedlíky s ovocnou náplní, polévané máslem",
+    "obrazek": "images/57.webp"
+  },
+  {
+    "id": 58,
+    "nazev": "Zeleninový salát s kuřecím popkornem, pěčivo",
+    "obrazek": "images/58.webp"
   }
 ]
