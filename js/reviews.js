@@ -6,6 +6,7 @@ let pocetNactenychRecenzi = 0;
 let celkovyPocetRecenzi = 0;
 let nacitaniDalsichRecenzi = false;
 const POCET_RECENZI_NA_STRANKU = 10;
+const POCET_STATISTICKYCH_RECENZI_NA_STRANKU = 1000;
 
 document.getElementById("reviews-sort").addEventListener("change", () => {
     if (aktualniMealId !== null) nactiRecenze(aktualniMealId);
@@ -29,6 +30,46 @@ function reviewsClientSetup() {
         );
     }
     return reviewsClient;
+}
+
+async function nactiHodnoceniProStatistiky() {
+    const client = reviewsClientSetup();
+    if (!client) return null;
+
+    const prvniStranka = await client
+        .from("approved_reviews")
+        .select("id, meal_id, rating", { count: "exact" })
+        .order("id", { ascending: true })
+        .range(0, POCET_STATISTICKYCH_RECENZI_NA_STRANKU - 1);
+    if (prvniStranka.error) throw prvniStranka.error;
+    if (!Array.isArray(prvniStranka.data) || !Number.isInteger(prvniStranka.count)) {
+        throw new Error("Odpověď statistik recenzí nemá očekávaný formát.");
+    }
+
+    const recenze = [...prvniStranka.data];
+    if (prvniStranka.count > 0 && recenze.length === 0) {
+        throw new Error("Recenze se pro statistiky nepodařilo načíst.");
+    }
+
+    for (let offset = recenze.length; offset < prvniStranka.count;) {
+        const dalsiStranka = await client
+            .from("approved_reviews")
+            .select("id, meal_id, rating")
+            .order("id", { ascending: true })
+            .range(
+                offset,
+                Math.min(offset + POCET_STATISTICKYCH_RECENZI_NA_STRANKU, prvniStranka.count) - 1
+            );
+        if (dalsiStranka.error) throw dalsiStranka.error;
+        if (!Array.isArray(dalsiStranka.data) || dalsiStranka.data.length === 0) {
+            throw new Error("Další stránku recenzí se pro statistiky nepodařilo načíst.");
+        }
+
+        recenze.push(...dalsiStranka.data);
+        offset += dalsiStranka.data.length;
+    }
+
+    return recenze;
 }
 
 function dotazNaRecenze(client, mealId, offset) {

@@ -70,8 +70,9 @@
     "id": 13,
     "nazev": "Sekaná pečeně s červenou čočkou, brambory s petrželkou, okurka",
     "alternativniNazvy": [
-      "Sekaná pečeně a červenou čočkou, brambory, obloha"
-    ],
+      "Sekaná pečeně a červenou čočkou, brambory, obloha",
+      "Sekaná pečeně, brambory s petrželkou, mrkvový salát"
+    ], 
     "obrazek": "images/13.webp"
   },
 {
@@ -261,42 +262,37 @@
   },
   {
     "id": 51,
-    "nazev": "Sekaná pečeně, brambory s petrželkou, mrkvový salát",
+    "nazev": "Těstovinový salát s čerstvou zeleninou a sýrem",
     "obrazek": "images/51.webp"
   },
   {
     "id": 52,
-    "nazev": "Těstovinový salát s čerstvou zeleninou a sýrem",
+    "nazev": "Hamburská kýta, houskový knedlík",
     "obrazek": "images/52.webp"
   },
   {
     "id": 53,
-    "nazev": "Hamburská kýta, houskový knedlík",
+    "nazev": "Zapečené špagety s maso-zeleninovou směsí a sýrem",
     "obrazek": "images/53.webp"
   },
   {
     "id": 54,
-    "nazev": "Zapečené špagety s maso-zeleninovou směsí a sýrem",
+    "nazev": "Vajíčkový salát, chléb Pálava",
     "obrazek": "images/54.webp"
   },
   {
     "id": 55,
-    "nazev": "Vajíčkový salát, chléb Pálava",
+    "nazev": "Smažená treska, brambory s máslem, obloha",
     "obrazek": "images/55.webp"
   },
   {
     "id": 56,
-    "nazev": "Smažená treska, brambory s máslem, obloha",
+    "nazev": "Knedlíky s ovocnou náplní, polévané máslem",
     "obrazek": "images/56.webp"
   },
   {
     "id": 57,
-    "nazev": "Knedlíky s ovocnou náplní, polévané máslem",
-    "obrazek": "images/57.webp"
-  },
-  {
-    "id": 58,
     "nazev": "Zeleninový salát s kuřecím popkornem, pěčivo",
-    "obrazek": "images/58.webp"
+    "obrazek": "images/57.webp"
   }
 ]

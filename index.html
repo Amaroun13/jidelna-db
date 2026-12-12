@@ -12,22 +12,30 @@
     <link rel="manifest" href="icons/site.webmanifest">
   </head>
   <body>
+    <nav id="top-menu" aria-label="Hlavní navigace">
+      <a id="site-logo" href="#" aria-label="JídelnaDB – úvodní stránka">
+        <img src="icons/android-chrome-192x192.png" alt="">
+      </a>
+      <div id="top-menu-links">
+        <a class="top-menu-button" href="#/statistiky">Statistiky</a>
+        <a class="top-menu-button" href="#/historie">Historie</a>
+      </div>
+      <button id="theme-toggle" type="button" aria-label="Zapnout tmavý režim" aria-pressed="false" title="Zapnout tmavý režim">
+        <svg class="theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"></path>
+        </svg>
+        <svg class="theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+      </button>
+    </nav>
     <h1>Jidelna-db</h1>
-    <button id="theme-toggle" type="button" aria-label="Zapnout tmavý režim" aria-pressed="false" title="Zapnout tmavý režim">
-      <svg class="theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"></path>
-      </svg>
-      <svg class="theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-      </svg>
-    </button>
 
-    <input id="search" type ="text" placeholder="Hledat jídlo...">
-
-    
-
-    <div id="list" class="hidden"></div>
+    <div id="search-container">
+      <input id="search" type="text" placeholder="Hledat jídlo...">
+      <div id="list" class="hidden"></div>
+    </div>
 <h2>Jak jídlo vypadá? <br>Mám si objednat jedničku, nebo dvojku? <br><b>Tento web Vám pomůže rozhodnout!</b></h2>
     <section id="obed-menu" aria-live="polite">
       <h3>Dnes k obědu:</h3>
@@ -66,6 +74,83 @@
         </a>
       </section>
     </div>
+
+    <section id="statistiky" class="hidden" aria-labelledby="statistiky-nadpis">
+      <h2 id="statistiky-nadpis">Statistiky</h2>
+      <p id="statistiky-popis">Pořadí vychází z průměrného hodnocení schválených recenzí. Při shodném průměru rozhoduje vyšší počet recenzí.</p>
+      <p id="statistiky-stav" role="status" aria-live="polite"></p>
+      <div id="statistiky-zebricek" class="hidden">
+        <section class="statistics-category" aria-labelledby="nejlepsi-nadpis">
+          <h3 id="nejlepsi-nadpis">Nejlépe hodnocená jídla</h3>
+          <ol id="nejlepsi-jidla" class="statistics-list"></ol>
+        </section>
+        <section class="statistics-category" aria-labelledby="nejhorsi-nadpis">
+          <h3 id="nejhorsi-nadpis">Nejhůře hodnocená jídla</h3>
+          <ol id="nejhorsi-jidla" class="statistics-list"></ol>
+        </section>
+      </div>
+    </section>
+    <section id="historie-stranka" class="hidden" aria-labelledby="historie-nadpis">
+      <h2 id="historie-nadpis">Historie jídel</h2>
+      <div id="history-filters">
+        <label for="history-search">Hledat jídlo v historii:</label>
+        <input id="history-search" type="search" placeholder="Hledat jídlo...">
+        <div class="history-date-range">
+          <label for="history-date-from">
+            Od data
+            <span class="history-date-entry">
+              <input id="history-date-from" type="text" inputmode="numeric" lang="cs-CZ" placeholder="dd.mm.rrrr" autocomplete="off">
+              <button class="history-calendar-toggle" type="button" aria-label="Otevřít kalendář: Od data" aria-haspopup="dialog" aria-expanded="false">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                  <path d="M16 3v4M8 3v4M3 10h18"></path>
+                </svg>
+              </button>
+            </span>
+          </label>
+          <label for="history-date-to">
+            Do data
+            <span class="history-date-entry">
+              <input id="history-date-to" type="text" inputmode="numeric" lang="cs-CZ" placeholder="dd.mm.rrrr" autocomplete="off">
+              <button class="history-calendar-toggle" type="button" aria-label="Otevřít kalendář: Do data" aria-haspopup="dialog" aria-expanded="false">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                  <path d="M16 3v4M8 3v4M3 10h18"></path>
+                </svg>
+              </button>
+            </span>
+          </label>
+        </div>
+        <form id="history-go-form" novalidate>
+          <label for="history-go-date">Přejít na datum:</label>
+          <div class="history-go-row">
+            <span class="history-date-entry">
+              <input id="history-go-date" type="text" inputmode="numeric" lang="cs-CZ" placeholder="dd.mm.rrrr" autocomplete="off">
+              <button class="history-calendar-toggle" type="button" aria-label="Otevřít kalendář: Přejít na datum" aria-haspopup="dialog" aria-expanded="false">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                  <path d="M16 3v4M8 3v4M3 10h18"></path>
+                </svg>
+              </button>
+            </span>
+            <button type="submit">Přejít</button>
+          </div>
+        </form>
+      </div>
+      <div id="history-calendar" class="hidden" role="dialog" aria-label="Kalendář" aria-modal="false">
+        <div class="history-calendar-header">
+          <button id="history-calendar-previous" type="button" aria-label="Předchozí měsíc">‹</button>
+          <h3 id="history-calendar-title"></h3>
+          <button id="history-calendar-next" type="button" aria-label="Další měsíc">›</button>
+        </div>
+        <div class="history-calendar-weekdays" aria-hidden="true">
+          <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span>
+        </div>
+        <div id="history-calendar-days" class="history-calendar-days"></div>
+      </div>
+      <p id="history-status" role="status" aria-live="polite"></p>
+      <div id="history-list"></div>
+    </section>
 
     <footer id="site-footer">
       © Amaroun13 ·
