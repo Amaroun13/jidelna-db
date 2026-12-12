@@ -13,13 +13,16 @@ document.getElementById("reviews-sort").addEventListener("change", () => {
 document.getElementById("reviews-load-more").addEventListener("click", nactiDalsiRecenze);
 
 function jeRecenzniKonfiguraceNastavena() {
-    return window.REVIEW_CONFIG.supabaseUrl
-        && window.REVIEW_CONFIG.supabasePublishableKey;
+    return window.REVIEW_CONFIG?.supabaseUrl
+        && window.REVIEW_CONFIG?.supabasePublishableKey;
 }
 
 function reviewsClientSetup() {
     if (!jeRecenzniKonfiguraceNastavena()) return null;
     if (!reviewsClient) {
+        if (!window.supabase?.createClient) {
+            throw new Error("Klient Supabase se nepodařilo načíst.");
+        }
         reviewsClient = window.supabase.createClient(
             window.REVIEW_CONFIG.supabaseUrl,
             window.REVIEW_CONFIG.supabasePublishableKey
@@ -57,6 +60,7 @@ async function nactiRecenze(mealId) {
     const pozadavek = ++pozadavekRecenzi;
 
     aktualniMealId = mealId;
+    score.textContent = "Načítám hodnocení...";
     schvaleneRecenze = [];
     pocetNactenychRecenzi = 0;
     celkovyPocetRecenzi = 0;
@@ -67,23 +71,44 @@ async function nactiRecenze(mealId) {
     loadError.classList.add("hidden");
     loadError.textContent = "";
 
-    if (window.REVIEW_CONFIG.discordInviteUrl) {
-        discordLink.href = window.REVIEW_CONFIG.discordInviteUrl;
+    const reviewConfig = window.REVIEW_CONFIG || {};
+    if (reviewConfig.discordInviteUrl) {
+        discordLink.href = reviewConfig.discordInviteUrl;
         discordLink.classList.remove("hidden");
     } else {
         discordLink.classList.add("hidden");
     }
 
-    const client = reviewsClientSetup();
+    let client;
+    try {
+        client = reviewsClientSetup();
+    } catch (error) {
+        console.error("Recenzní klient se nepodařilo inicializovat.", error);
+        score.textContent = "Recenze se nepodařilo načíst.";
+        loadError.textContent = "Databáze recenzí není dostupná. Zkuste stránku obnovit.";
+        loadError.classList.remove("hidden");
+        return;
+    }
     if (!client) {
         score.textContent = "Recenze zatím nejsou propojené s databází.";
         return;
     }
 
-    const [souhrn, stranka] = await Promise.all([
-        client.rpc("get_review_summary", { p_meal_id: mealId }).single(),
-        dotazNaRecenze(client, mealId, 0)
-    ]);
+    let souhrn;
+    let stranka;
+    try {
+        [souhrn, stranka] = await Promise.all([
+            client.rpc("get_review_summary", { p_meal_id: mealId }).single(),
+            dotazNaRecenze(client, mealId, 0)
+        ]);
+    } catch (error) {
+        if (pozadavek !== pozadavekRecenzi) return;
+        console.error("Recenze se nepodařilo načíst.", error);
+        score.textContent = "Recenze se nepodařilo načíst.";
+        loadError.textContent = "Zkontrolujte připojení a zkuste stránku obnovit.";
+        loadError.classList.remove("hidden");
+        return;
+    }
 
     if (pozadavek !== pozadavekRecenzi) return;
 

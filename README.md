@@ -47,7 +47,12 @@ Supabase
 - `priprav_prirazeni.py` — skript pro doplňování nových jídel do souboru s přiřazením.
 - `stahni_jidelnicek.py` — skript pro stahování jídelníčku.
 - `bot/src/index.js` — zdrojový kód Discord bota.
+- `bot/src/config.js` — validace proměnných prostředí a inicializace klientů.
+- `bot/src/pendingReviewRepository.js` a `bot/src/reviewNotifications.js` — ukládání a opakované doručování oznámení moderátorům.
+- `bot/src/scheduler.js` — bezpečné spouštění periodických úloh.
+- `bot/build_deploy_zip.py` — sestavení čistého deployment archivu bez `.env` a `node_modules`.
 - `supabase/migrations/20261122_discord_reviews.sql` — databázová migrace.
+- `supabase/migrations/20261212_public_review_privileges_and_notifications.sql` — omezení veřejných sloupců recenzí, indexy a fronta opakovaných oznámení.
 - `.github/workflows/weekly-menu.yml` — workflow pro pravidelnou aktualizaci jídelníčku.
 
 Web nabízí přepínač tmavého režimu. Při první návštěvě respektuje nastavení systému; zvolený režim se uloží v prohlížeči.
@@ -132,12 +137,13 @@ Správný identifikátor jídla z databáze `data/jidla.json` je nutné doplnit 
 1. Vytvořte projekt na adrese https://supabase.com.
 2. V editoru SQL spusťte databázové migrace v pořadí:
    - `supabase/migrations/20261122_discord_reviews.sql`,
-   - `supabase/migrations/20261125_review_summary.sql`.
+   - `supabase/migrations/20261125_review_summary.sql`,
+   - `supabase/migrations/20261212_public_review_privileges_and_notifications.sql`.
 3. Pomocí kontrolního SQL dotazu ověřte existenci následujících tabulek:
    - `review_posts`,
    - `pending_reviews`,
    - `approved_reviews`.
-4. Nastavte pravidla RLS tak, aby tabulka `approved_reviews` umožňovala veřejné čtení schválených recenzí.
+4. Migrace nastaví veřejné čtení pouze povolených sloupců recenzí. Nepřidávejte veřejný grant `SELECT` na celou tabulku `approved_reviews`.
 5. Klíč `service_role` používejte výhradně v Discord botovi.
 
 ### Konfigurace frontendu
@@ -176,13 +182,13 @@ Veřejný klíč (Publishable Key) může být součástí frontendového kódu.
 
 ## Discord bot
 
-Adresář `bot` vyžaduje Node.js ve verzi 20 nebo novější.
+Adresář `bot` vyžaduje Node.js ve verzi 22 nebo novější.
 
 ### Instalace závislostí
 
 ```bash
 cd bot
-npm install
+npm ci
 ```
 
 ### Spuštění bota
@@ -213,12 +219,13 @@ Proměnná `DISCORD_CLIENT_ID` obsahuje pouze číselné Application ID. Nesmí 
 
 ## Node.js a WebSocket
 
-Projekt využívá klienta Supabase Realtime. Pro kompatibilitu s Node.js 20 je v souboru `bot/package.json` upravena závislost `ws`, kterou bot také explicitně používá.
+Projekt využívá klienta Supabase Realtime. Bot používá explicitně závislost `ws`; verze závislostí je uzamčena v `bot/package-lock.json`.
+Bot vyžaduje Node.js 22 nebo novější. Ověření testů spustíte příkazem `npm test` z adresáře `bot`.
 
 Po každé úpravě závislostí je nutné spustit:
 
 ```bash
-npm install
+npm ci
 ```
 
 ## Hosting Pella
@@ -229,10 +236,11 @@ Postup nasazení:
 
 1. Vytvořte novou instanci Node.js.
 2. Nepoužívejte Docker.
-3. Nahrajte archiv ZIP obsahující následující soubory v kořenovém adresáři:
+3. Archiv pro nasazení vytvořte příkazem `python3 bot/build_deploy_zip.py` a nahrajte `bot.zip`. Obsahuje následující soubory v kořenovém adresáři:
    - `package.json`,
+   - `package-lock.json`,
    - `index.js`,
-   - `src/index.js`.
+   - `src/`.
 4. Jako spouštěcí příkaz nastavte:
 
    ```text
@@ -242,7 +250,9 @@ Postup nasazení:
 5. Nastavte všechny potřebné proměnné prostředí.
 6. Restartujte instanci.
 
-Do archivu se nesmí nahrávat soubory `.env`, adresář `node_modules` ani žádné tajné klíče.
+Do archivu se nesmí nahrávat soubory `.env`, adresář `node_modules` ani žádné tajné klíče. Na hostingu nejprve spusťte `npm ci` a potom `npm start`.
+
+Podrobný postup aktualizace již běžící produkční instalace je v [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## GitHub Actions
 

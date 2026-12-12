@@ -1,12 +1,9 @@
-import "dotenv/config";
 import {
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
     ChannelType,
-    Client,
     EmbedBuilder,
-    GatewayIntentBits,
     ModalBuilder,
     PermissionFlagsBits,
     REST,
@@ -16,52 +13,10 @@ import {
     TextInputStyle,
     ThreadAutoArchiveDuration
 } from "discord.js";
-import { createClient } from "@supabase/supabase-js";
-import WebSocket from "ws";
-
-const requiredEnvironment = [
-    "DISCORD_TOKEN",
-    "DISCORD_CLIENT_ID",
-    "DISCORD_GUILD_ID",
-    "DISCORD_FORUM_ID",
-    "DISCORD_MODERATION_CHANNEL_ID",
-    "SUPABASE_URL",
-    "SUPABASE_SERVICE_ROLE_KEY"
-];
-
-for (const name of requiredEnvironment) {
-    if (!process.env[name]) {
-        throw new Error(`Chybi promenna prostredi: ${name}`);
-    }
-}
-
-if (!/^\d+$/.test(process.env.DISCORD_CLIENT_ID)) {
-    throw new Error("DISCORD_CLIENT_ID musi obsahovat pouze Discord Application ID.");
-}
-
-if (!/^\d+$/.test(process.env.DISCORD_GUILD_ID)
-    || !/^\d+$/.test(process.env.DISCORD_FORUM_ID)
-    || !/^\d+$/.test(process.env.DISCORD_MODERATION_CHANNEL_ID)) {
-    throw new Error("Discord Guild, Forum a Moderation Channel ID musi byt ciselne.");
-}
-
-const supabaseUrl = process.env.SUPABASE_URL.replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
-if (!/^https:\/\/.+\.supabase\.co$/.test(supabaseUrl)) {
-    throw new Error("SUPABASE_URL musi obsahovat zakladni URL projektu, napr. https://projekt.supabase.co.");
-}
-
-const client = new Client({
-    intents: [GatewayIntentBits.Guilds]
-});
-
-const supabase = createClient(
-    supabaseUrl,
-    process.env.SUPABASE_SERVICE_ROLE_KEY,
-    {
-        auth: { persistSession: false },
-        realtime: { transport: WebSocket }
-    }
-);
+import { client, config, supabase } from "./config.js";
+import { createPendingReviewRepository } from "./pendingReviewRepository.js";
+import { createReviewNotifications } from "./reviewNotifications.js";
+import { startReviewScheduler } from "./scheduler.js";
 
 const prirazeniCache = {
     value: null,
@@ -69,6 +24,12 @@ const prirazeniCache = {
 };
 
 const automaticPostKeysInProgress = new Set();
+const pendingReviewRepository = createPendingReviewRepository(supabase);
+const reviewNotifications = createReviewNotifications({
+    client,
+    repository: pendingReviewRepository,
+    channelId: config.moderationChannelId
+});
 
 const commands = [
     {
@@ -90,9 +51,9 @@ const commands = [
 ];
 
 async function registerCommands() {
-    const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
+    const rest = new REST({ version: "10" }).setToken(config.discordToken);
     await rest.put(
-        Routes.applicationGuildCommands(process.env.DISCORD_CLIENT_ID, process.env.DISCORD_GUILD_ID),
+        Routes.applicationGuildCommands(config.discordClientId, config.discordGuildId),
         { body: commands }
     );
 }
@@ -156,8 +117,8 @@ async function fetchJson(url, cache) {
 
 function jeModerator(interaction) {
     if (interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages)) return true;
-    if (!process.env.DISCORD_MODERATOR_ROLE_ID) return false;
-    return interaction.member.roles?.cache?.has(process.env.DISCORD_MODERATOR_ROLE_ID) || false;
+    if (!config.discordModeratorRoleId) return false;
+    return interaction.member.roles?.cache?.has(config.discordModeratorRoleId) || false;
 }
 
 async function insertReviewPost(record, insertOptions = {}) {
@@ -203,15 +164,53 @@ async function insertReviewPost(record, insertOptions = {}) {
 
 async function removeStaleReviewPost(row) {
     if (!row?.discord_thread_id || row.discord_thread_id.startsWith("pending:")) {
-        await supabase.from("review_posts").delete().eq("id", row.id);
+        await deleteReviewPost(row.id);
         return true;
     }
 
-    const thread = await client.channels.fetch(row.discord_thread_id).catch(() => null);
-    if (thread) return false;
+    try {
+        await client.channels.fetch(row.discord_thread_id);
+        return false;
+    } catch (error) {
+        if (error.code !== 10003) throw error;
+    }
 
-    await supabase.from("review_posts").delete().eq("id", row.id);
+    await deleteReviewPost(row.id);
     return true;
+}
+
+async function deleteReviewPost(id) {
+    const { error } = await supabase.from("review_posts").delete().eq("id", id);
+    if (error) throw new Error(`Záznam review_posts ${id} se nepodařilo odstranit: ${error.message}`);
+}
+
+async function closeThread(thread) {
+    await thread.setLocked(true);
+    await thread.setArchived(true);
+}
+
+async function cleanupAutomaticPost(reservationId, thread) {
+    if (thread) {
+        try {
+            await closeThread(thread);
+        } catch (closeError) {
+            console.error(`Automatické vlákno ${thread.id} se nepodařilo uzavřít:`, closeError);
+            const { error: linkError } = await supabase
+                .from("review_posts")
+                .update({ discord_thread_id: thread.id })
+                .eq("id", reservationId);
+            if (linkError) {
+                console.error("Odkaz na neuzavřené automatické vlákno se nepodařilo uložit:", linkError);
+            }
+            return;
+        }
+    }
+
+    try {
+        await deleteReviewPost(reservationId);
+    } catch (deleteError) {
+        console.error("Rezervaci automatického postu se nepodařilo uklidit:", deleteError);
+    }
 }
 
 async function reconcileMissingReviewThreads() {
@@ -219,9 +218,9 @@ async function reconcileMissingReviewThreads() {
         .from("review_posts")
         .select("id, discord_thread_id");
 
-    if (error || !data) return;
+    if (error) throw error;
 
-    for (const row of data) {
+    for (const row of data || []) {
         await removeStaleReviewPost(row);
     }
 }
@@ -235,7 +234,7 @@ async function createAutomaticReviewPost(mealId, mealName, scheduleDate, variant
     let thread = null;
 
     try {
-        const forum = await client.channels.fetch(process.env.DISCORD_FORUM_ID);
+        const forum = await client.channels.fetch(config.discordForumId);
         if (!forum || forum.type !== ChannelType.GuildForum) return;
 
         const existing = await supabase
@@ -245,6 +244,7 @@ async function createAutomaticReviewPost(mealId, mealName, scheduleDate, variant
             .eq("meal_variant", variant)
             .maybeSingle();
 
+        if (existing.error) throw existing.error;
         if (existing.data) {
             const removed = await removeStaleReviewPost(existing.data);
             if (!removed) return;
@@ -300,26 +300,20 @@ async function createAutomaticReviewPost(mealId, mealName, scheduleDate, variant
 
         if (error) {
             console.error("Discord vlákno nebylo možné propojit s automatickým postem:", error.message);
-            await thread.setLocked(true).catch(() => null);
-            await thread.setArchived(true).catch(() => null);
-            await supabase.from("review_posts").delete().eq("id", reservationId);
+            await cleanupAutomaticPost(reservationId, thread);
         }
     } catch (error) {
-        if (thread) {
-            await thread.setLocked(true).catch(() => null);
-            await thread.setArchived(true).catch(() => null);
-        }
         if (reservationId) {
-            await supabase.from("review_posts").delete().eq("id", reservationId);
+            await cleanupAutomaticPost(reservationId, thread);
         }
-        console.error("Automatický post se nepodařilo vytvořit:", error.message);
+        console.error("Automatický post se nepodařilo vytvořit:", error);
     } finally {
         automaticPostKeysInProgress.delete(postKey);
     }
 }
 
 async function syncAutomaticReviewPosts() {
-    if (process.env.AUTO_REVIEWS_ENABLED !== "true") return;
+    if (!config.autoReviewsEnabled) return;
 
     const nowParts = pragueDateParts();
     const minuteOfDay = nowParts.hour * 60 + nowParts.minute;
@@ -327,9 +321,7 @@ async function syncAutomaticReviewPosts() {
     if (minuteOfDay < 11 * 60) return;
 
     const scheduleDate = formatMenuDate(nowParts);
-    const prirazeniUrl = process.env.PRIRAZENI_URL
-        || "https://raw.githubusercontent.com/Amaroun13/jidelna-db/main/data/prirazeni-jidel.json";
-    const prirazeni = await fetchJson(prirazeniUrl, prirazeniCache);
+    const prirazeni = await fetchJson(config.assignmentsUrl, prirazeniCache);
     const polozky = prirazeni.filter(polozka =>
         polozka.datum === scheduleDate
         && ["O1", "O2", "O3"].includes(polozka.variant)
@@ -370,7 +362,7 @@ async function createReviewPost(interaction) {
     const mealId = interaction.options.getInteger("meal_id");
     const mealName = interaction.options.getString("nazev");
     const hours = interaction.options.getInteger("hodiny");
-    const forum = await interaction.guild.channels.fetch(process.env.DISCORD_FORUM_ID);
+    const forum = await interaction.guild.channels.fetch(config.discordForumId);
 
     if (!forum || forum.type !== ChannelType.GuildForum) {
         await interaction.reply({ content: "Discord Forum nebylo možné najít.", ephemeral: true });
@@ -379,21 +371,33 @@ async function createReviewPost(interaction) {
 
     const existing = await supabase
         .from("review_posts")
-        .select("*")
+        .select("id, discord_thread_id")
         .eq("meal_id", mealId)
         .limit(20);
 
-    if (!existing.error && existing.data?.length) {
+    if (existing.error) {
+        console.error("Otevřené posty se nepodařilo načíst:", existing.error);
+        await interaction.reply({ content: "Aktivní posty se nepodařilo ověřit. Zkuste to znovu.", ephemeral: true });
+        return;
+    }
+
+    if (existing.data?.length) {
         for (const row of existing.data) {
             await removeStaleReviewPost(row);
         }
 
         const active = await supabase
             .from("review_posts")
-            .select("*")
+            .select("discord_thread_id")
             .eq("meal_id", mealId)
             .limit(1)
             .maybeSingle();
+
+        if (active.error) {
+            console.error("Aktivní post se nepodařilo ověřit:", active.error);
+            await interaction.reply({ content: "Aktivní post se nepodařilo ověřit. Zkuste to znovu.", ephemeral: true });
+            return;
+        }
 
         if (active.data) {
             await interaction.reply({
@@ -434,15 +438,27 @@ async function createReviewPost(interaction) {
     });
 
     if (error) {
-        await thread.setLocked(true).catch(() => null);
-        await thread.setArchived(true).catch(() => null);
+        let closeFailed = false;
+        try {
+            await closeThread(thread);
+        } catch (closeError) {
+            closeFailed = true;
+            console.error(`Neuložené vlákno ${thread.id} se nepodařilo uzavřít:`, closeError);
+        }
         if (error.code === "42501") {
             await interaction.reply({
-                content: "Post se nepodařilo uložit, protože bot nemá oprávnění pro tabulku review_posts v Supabase. Povolte service_role přístup a spusťte migraci.",
+                content: closeFailed
+                    ? "Post se nepodařilo uložit a vlákno se nepodařilo uzavřít. Uzavřete ho prosím ručně a zkontrolujte oprávnění Supabase."
+                    : "Post se nepodařilo uložit kvůli oprávněním Supabase. Zkontrolujte service_role a migrace.",
                 ephemeral: true
             });
         } else {
-            await interaction.reply({ content: `Post se nepodařilo uložit: ${error.message}`, ephemeral: true });
+            await interaction.reply({
+                content: closeFailed
+                    ? "Post se nepodařilo uložit a vlákno se nepodařilo uzavřít. Uzavřete ho prosím ručně."
+                    : "Post se nepodařilo uložit. Vlákno bylo uzavřeno.",
+                ephemeral: true
+            });
         }
         return;
     }
@@ -465,18 +481,43 @@ async function closeReviewPost(interaction) {
         .select("id, discord_thread_id")
         .eq("meal_id", mealId);
 
-    if (error || !data?.length) {
+    if (error) {
+        console.error("Otevřené posty se nepodařilo načíst:", error);
+        await interaction.reply({ content: "Aktivní posty se nepodařilo ověřit. Zkuste to znovu.", ephemeral: true });
+        return;
+    }
+
+    if (!data?.length) {
         await interaction.reply({ content: "Aktivní post pro toto jídlo nebyl nalezen.", ephemeral: true });
         return;
     }
 
     for (const post of data) {
-        const thread = await client.channels.fetch(post.discord_thread_id).catch(() => null);
-        if (thread) {
-            await thread.setLocked(true).catch(() => null);
-            await thread.setArchived(true).catch(() => null);
+        try {
+            const thread = await client.channels.fetch(post.discord_thread_id);
+            await thread.setLocked(true);
+            await thread.setArchived(true);
+        } catch (error) {
+            if (error.code !== 10003) {
+                console.error(`Vlákno ${post.discord_thread_id} se nepodařilo uzavřít:`, error);
+                await interaction.reply({
+                    content: "Některé vlákno se nepodařilo uzavřít. Záznam zůstal zachován pro další pokus.",
+                    ephemeral: true
+                });
+                return;
+            }
         }
-        await supabase.from("review_posts").delete().eq("id", post.id);
+
+        try {
+            await deleteReviewPost(post.id);
+        } catch (error) {
+            console.error(error);
+            await interaction.reply({
+                content: "Vlákno bylo uzavřeno, ale záznam se nepodařilo odstranit. Zkuste to znovu.",
+                ephemeral: true
+            });
+            return;
+        }
     }
 
     await interaction.reply({ content: "Forum post byl uzavřen.", ephemeral: true });
@@ -493,6 +534,7 @@ async function openReviewModal(interaction) {
         .maybeSingle();
 
     if (post.error || !post.data) {
+        if (post.error) console.error("Otevřený post se nepodařilo ověřit:", post.error);
         await interaction.reply({ content: "Recenzní období už skončilo.", ephemeral: true });
         return;
     }
@@ -503,6 +545,12 @@ async function openReviewModal(interaction) {
         .eq("meal_id", mealId)
         .eq("discord_user_id", interaction.user.id)
         .maybeSingle();
+
+    if (approved.error) {
+        console.error("Schválenou recenzi se nepodařilo načíst:", approved.error);
+        await interaction.reply({ content: "Recenzi se nepodařilo připravit. Zkuste to prosím znovu.", ephemeral: true });
+        return;
+    }
 
     const modal = new ModalBuilder()
         .setCustomId(`submit-review:${mealId}`)
@@ -543,12 +591,13 @@ async function openReviewModal(interaction) {
 }
 
 async function submitReview(interaction) {
+    await interaction.deferReply({ ephemeral: true });
     const mealId = Number(interaction.customId.split(":")[1]);
     const [ratingText] = interaction.fields.getStringSelectValues("rating");
     const rating = Number(ratingText);
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-        await interaction.reply({ content: "Hodnocení musí být celé číslo od 1 do 5.", ephemeral: true });
+        await interaction.editReply({ content: "Hodnocení musí být celé číslo od 1 do 5." });
         return;
     }
 
@@ -561,7 +610,8 @@ async function submitReview(interaction) {
         .maybeSingle();
 
     if (post.error || !post.data) {
-        await interaction.reply({ content: "Recenzní období už skončilo.", ephemeral: true });
+        if (post.error) console.error("Otevřený post se nepodařilo ověřit:", post.error);
+        await interaction.editReply({ content: "Recenzní období už skončilo." });
         return;
     }
 
@@ -572,47 +622,48 @@ async function submitReview(interaction) {
         .eq("discord_user_id", interaction.user.id)
         .maybeSingle();
 
-    const comment = interaction.fields.getTextInputValue("comment").trim();
-    const { data, error } = await supabase
-        .from("pending_reviews")
-        .upsert({
-            meal_id: mealId,
-            meal_name: post.data.meal_name,
-            discord_user_id: interaction.user.id,
-            discord_username: interaction.user.username,
-            rating,
-            comment,
-            status: "pending",
-            updated_at: new Date().toISOString()
-        }, { onConflict: "meal_id,discord_user_id" })
-        .select("id")
-        .single();
-
-    if (error) {
-        await interaction.reply({ content: `Recenzi se nepodařilo odeslat: ${error.message}`, ephemeral: true });
+    if (previous.error) {
+        console.error("Předchozí recenzi se nepodařilo načíst:", previous.error);
+        await interaction.editReply({ content: "Recenzi se nepodařilo připravit. Zkuste to prosím znovu." });
         return;
     }
 
-    const moderationChannel = await client.channels.fetch(process.env.DISCORD_MODERATION_CHANNEL_ID);
-    if (moderationChannel?.isTextBased()) {
-        const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId(`approve-review:${data.id}`).setLabel("Schválit").setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId(`reject-review:${data.id}`).setLabel("Zamítnout").setStyle(ButtonStyle.Danger)
-        );
+    const comment = interaction.fields.getTextInputValue("comment").trim();
+    const { data, error } = await pendingReviewRepository.upsert({
+        meal_id: mealId,
+        meal_name: post.data.meal_name,
+        discord_user_id: interaction.user.id,
+        discord_username: interaction.user.username,
+        rating,
+        comment,
+        status: "pending",
+        notification_pending: true,
+        updated_at: new Date().toISOString()
+    });
 
-        await moderationChannel.send({
-            embeds: [new EmbedBuilder()
-                .setTitle(`${previous.data ? "Přepracovaná" : "Nová"} recenze: ${post.data.meal_name}`)
-                .addFields(
-                    { name: "Uživatel", value: `${interaction.user.username} (${interaction.user.id})`, inline: true },
-                    { name: "Hodnocení", value: `${rating}/5`, inline: true },
-                    { name: "Komentář", value: comment || "Bez komentáře" }
-                )],
-            components: [row]
-        });
+    if (error) {
+        console.error("Recenzi se nepodařilo uložit:", error);
+        await interaction.editReply({ content: "Recenzi se nepodařilo odeslat. Zkuste to prosím znovu." });
+        return;
     }
 
-    await interaction.reply({ content: "Recenze byla odeslána moderátorovi ke kontrole.", ephemeral: true });
+    const review = {
+        ...data,
+        meal_id: mealId,
+        meal_name: post.data.meal_name,
+        discord_user_id: interaction.user.id,
+        discord_username: interaction.user.username,
+        rating,
+        comment
+    };
+
+    try {
+        await reviewNotifications.notify(review, Boolean(previous.data));
+        await interaction.editReply({ content: "Recenze byla odeslána moderátorovi ke kontrole." });
+    } catch (notificationError) {
+        console.error("Upozornění moderátorů se bude opakovat:", notificationError);
+        await interaction.editReply("Recenze byla uložena. Upozornění moderátorů se nepodařilo odeslat a bot ho automaticky zopakuje.");
+    }
 }
 
 async function handleModerationButton(interaction) {
@@ -623,23 +674,38 @@ async function handleModerationButton(interaction) {
 
     const [action, idText] = interaction.customId.split(":");
     const reviewId = Number(idText);
+    if (!["approve-review", "reject-review"].includes(action) || !Number.isSafeInteger(reviewId)) {
+        await interaction.reply({ content: "Neplatná akce moderace.", ephemeral: true });
+        return;
+    }
     const pending = await supabase
         .from("pending_reviews")
-        .select("*")
+        .select("id, meal_id, meal_name, discord_user_id, discord_username, rating, comment")
         .eq("id", reviewId)
         .eq("status", "pending")
         .maybeSingle();
 
-    if (pending.error || !pending.data) {
+    if (pending.error) {
+        console.error("Čekající recenzi se nepodařilo načíst:", pending.error);
+        await interaction.reply({ content: "Recenzi se nepodařilo načíst. Zkuste to znovu.", ephemeral: true });
+        return;
+    }
+
+    if (!pending.data) {
         await interaction.reply({ content: "Recenze už není ve frontě.", ephemeral: true });
         return;
     }
 
     if (action === "reject-review") {
-        await supabase
+        const { error } = await supabase
             .from("pending_reviews")
             .update({ status: "rejected", updated_at: new Date().toISOString() })
             .eq("id", reviewId);
+        if (error) {
+            console.error("Recenzi se nepodařilo zamítnout:", error);
+            await interaction.reply({ content: "Zamítnutí se nepodařilo. Zkuste to znovu.", ephemeral: true });
+            return;
+        }
         await interaction.update({ content: "Recenze byla zamítnuta.", components: [] });
         return;
     }
@@ -659,7 +725,18 @@ async function handleModerationButton(interaction) {
         return;
     }
 
-    await supabase.from("pending_reviews").delete().eq("id", reviewId);
+    const { error: deleteError } = await supabase
+        .from("pending_reviews")
+        .delete()
+        .eq("id", reviewId);
+    if (deleteError) {
+        console.error("Schválená recenze byla uložena, ale čekající záznam se nepodařilo odstranit:", deleteError);
+        await interaction.update({
+            content: "Recenze byla schválena. Úklid čekajícího záznamu se nepodařil a bude vyžadovat kontrolu.",
+            components: []
+        });
+        return;
+    }
     await interaction.update({ content: "Recenze byla schválena a případná stará recenze tohoto uživatele byla přepsána.", components: [] });
 }
 
@@ -669,33 +746,61 @@ async function closeExpiredPosts() {
         .select("id, discord_thread_id")
         .lt("closes_at", new Date().toISOString());
 
-    if (error || !data) return;
+    if (error) throw error;
 
-    for (const row of data) {
-        const thread = await client.channels.fetch(row.discord_thread_id).catch(() => null);
-        if (thread) {
-            await thread.setLocked(true).catch(() => null);
-            await thread.setArchived(true).catch(() => null);
+    for (const row of data || []) {
+        if (row.discord_thread_id.startsWith("pending:")) {
+            await deleteReviewPost(row.id);
+            continue;
         }
-        await supabase.from("review_posts").delete().eq("id", row.id);
+
+        try {
+            const thread = await client.channels.fetch(row.discord_thread_id);
+            await thread.setLocked(true);
+            await thread.setArchived(true);
+        } catch (error) {
+            if (error.code !== 10003) {
+                console.error(`Expirované vlákno ${row.discord_thread_id} se nepodařilo uzavřít; záznam zůstává:`, error);
+                continue;
+            }
+        }
+
+        await deleteReviewPost(row.id);
     }
 }
 
 client.once("clientReady", async () => {
-    await registerCommands();
-    await reconcileMissingReviewThreads();
-    await closeExpiredPosts();
-    await syncAutomaticReviewPosts().catch(error => {
-        console.error("Automatická synchronizace se nepovedla:", error);
-    });
-    setInterval(closeExpiredPosts, 60 * 1000);
-    setInterval(() => {
-        syncAutomaticReviewPosts().catch(error => {
-            console.error("Automatická synchronizace se nepovedla:", error);
+    try {
+        await registerCommands();
+        await reconcileMissingReviewThreads();
+        startReviewScheduler({
+            closeExpiredPosts,
+            syncAutomaticReviewPosts,
+            retryDueNotifications: reviewNotifications.retryDueNotifications
         });
-    }, 60 * 1000);
-    console.log(`Bot běží jako ${client.user.tag}`);
+        console.log(`Bot běží jako ${client.user.tag}`);
+    } catch (error) {
+        console.error("Bot se nepodařilo inicializovat:", error);
+        client.destroy();
+        process.exitCode = 1;
+    }
 });
+
+async function reportInteractionFailure(interaction, error, message) {
+    console.error("Discord interakce se nezdařila:", error);
+
+    try {
+        if (interaction.deferred) {
+            await interaction.editReply({ content: message });
+        } else if (interaction.replied) {
+            await interaction.followUp({ content: message, ephemeral: true });
+        } else {
+            await interaction.reply({ content: message, ephemeral: true });
+        }
+    } catch (replyError) {
+        console.error("Chybovou odpověď se nepodařilo doručit:", replyError);
+    }
+}
 
 client.on("interactionCreate", async interaction => {
     if (interaction.isChatInputCommand()) {
@@ -706,33 +811,39 @@ client.on("interactionCreate", async interaction => {
                 await closeReviewPost(interaction);
             }
         } catch (error) {
-            console.error(error);
-            if (!interaction.replied) {
-                await interaction.reply({ content: "Operaci se nepodařilo provést.", ephemeral: true }).catch(() => null);
-            }
+            await reportInteractionFailure(interaction, error, "Operaci se nepodařilo provést. Zkuste to znovu.");
         }
         return;
     }
 
     if (interaction.isButton() && interaction.customId.startsWith("review-modal:")) {
-        await openReviewModal(interaction).catch(error => {
-            console.error(error);
-        });
+        try {
+            await openReviewModal(interaction);
+        } catch (error) {
+            await reportInteractionFailure(interaction, error, "Formulář recenze se nepodařilo otevřít.");
+        }
         return;
     }
 
     if (interaction.isButton()) {
-        await handleModerationButton(interaction).catch(error => {
-            console.error(error);
-        });
+        try {
+            await handleModerationButton(interaction);
+        } catch (error) {
+            await reportInteractionFailure(interaction, error, "Moderaci se nepodařilo dokončit.");
+        }
         return;
     }
 
     if (interaction.isModalSubmit() && interaction.customId.startsWith("submit-review:")) {
-        await submitReview(interaction).catch(error => {
-            console.error(error);
-        });
+        try {
+            await submitReview(interaction);
+        } catch (error) {
+            await reportInteractionFailure(interaction, error, "Recenzi se nepodařilo odeslat.");
+        }
     }
 });
 
-client.login(process.env.DISCORD_TOKEN);
+client.login(config.discordToken).catch(error => {
+    console.error("Discord bot se nepodařilo přihlásit:", error);
+    process.exitCode = 1;
+});

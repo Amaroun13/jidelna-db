@@ -1,3 +1,7 @@
 bot/.env
 bot/src/.env
 bot/node_modules/
+data/.*.tmp
+__pycache__/
+*.py[cod]
+/.bot.zip.*.tmp
