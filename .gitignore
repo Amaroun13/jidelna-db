@@ -5,3 +5,4 @@ data/.*.tmp
 __pycache__/
 *.py[cod]
 /.bot.zip.*.tmp
+prevod.html

@@ -31,7 +31,7 @@
     "id": 6,
     "nazev": "Filet z lososa, zeleninové trio v páře, opečené bramborové plátky",
     "alternativniNazvy": [
-      "Filet z lososa, zeleninové trio, opečené bramborové plátky"
+      "Filet z lososa, zelenina v páře, americké brambory"
     ],
     "obrazek": "images/6.webp"
   },
@@ -48,6 +48,9 @@
   {
     "id": 9,
     "nazev": "Srbské rizoto sypané sýrem, okurka",
+    "alternativniNazvy": [
+      "Srbské rizoto z vepřového masa, okurka"
+    ],
     "obrazek": "images/9.webp"
 
   },
@@ -108,6 +111,9 @@
   {
     "id": 20,
     "nazev": "Hovězí vařené, rajská omáčka, těstoviny",
+    "alternativniNazvy": [
+      "Hovězí maso vařené, rajská omáčka, těstoviny"
+    ],
     "obrazek": "images/20.webp"
   },
   {
@@ -294,5 +300,53 @@
     "id": 57,
     "nazev": "Zeleninový salát s kuřecím popkornem, pěčivo",
     "obrazek": "images/57.webp"
+  },
+  {
+    "id": 58,
+    "nazev": "Kuřecí nudličky na kari, jasmínová rýže"
+  },
+  {
+    "id": 59,
+    "nazev": "Vepřová játra na cibulce, bramborové plátky"
+  },
+  {
+    "id": 60,
+    "nazev": "Řecký salát, bulka dýňová"
+  },
+  {
+    "id": 61,
+    "nazev": "Mexické fazole s kuřecím masem, chléb"
+  },
+  {
+    "id": 62,
+    "nazev": "Zeleninový salát s kuskusem a kuřecím masem, graham"
+  },
+  {
+    "id": 63,
+    "nazev": "Vepřová pečeně pražská, brambory s petrželkou"
+  },
+  {
+    "id": 64,
+    "nazev": "Marocký salát (těstoviny, kuřecí maso, kapie, salát, skořice)"
+  },
+  {
+    "id": 65,
+    "nazev": "Vepřový guláš, houskový knedlík"
+  },
+  {
+    "id": 66,
+    "nazev": "Salát z červeného zelí s balkánským sýrem, chléb Pálava"
+  },
+  {
+    "id": 67,
+    "nazev": "Holandský řízek, brambory s máslem, obloha"
+  },
+  {
+    "id": 68,
+    "nazev": "Uzené vařené, křenová omáčka, knedlík"
+  },
+  {
+    "id": 69,
+    "nazev": "Zeleninový salát se třemi druhy sýra, kaiserka"
   }
 ]

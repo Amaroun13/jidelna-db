@@ -3,79 +3,79 @@
     "datum": "10.12.2026",
     "variant": "O1",
     "nazev": "Hamburská kýta, houskový knedlík",
-    "meal_id": 53
+    "meal_id": 52
   },
   {
     "datum": "10.12.2026",
     "variant": "O2",
     "nazev": "Zapečené špagety s maso-zeleninovou směsí a sýrem",
-    "meal_id": 54
+    "meal_id": 53
   },
   {
     "datum": "10.12.2026",
     "variant": "O3",
     "nazev": "Vajíčkový salát, chléb Pálava",
-    "meal_id": 55
+    "meal_id": 54
   },
   {
     "datum": "11.12.2026",
     "variant": "O1",
     "nazev": "Smažená treska, brambory s máslem, obloha",
-    "meal_id": 56
+    "meal_id": 55
   },
   {
     "datum": "11.12.2026",
     "variant": "O2",
     "nazev": "Knedlíky s ovocnou náplní, polévané máslem",
-    "meal_id": 57
+    "meal_id": 56
   },
   {
     "datum": "11.12.2026",
     "variant": "O3",
     "nazev": "Zeleninový salát s kuřecím popkornem, pěčivo",
-    "meal_id": 58
+    "meal_id": 57
   },
   {
     "datum": "14.12.2026",
     "variant": "O1",
     "nazev": "Kuřecí nudličky na kari, jasmínová rýže",
-    "meal_id": null
+    "meal_id": 58
   },
   {
     "datum": "14.12.2026",
     "variant": "O2",
     "nazev": "Vepřová játra na cibulce, bramborové plátky",
-    "meal_id": null
+    "meal_id": 59
   },
   {
     "datum": "14.12.2026",
     "variant": "O3",
     "nazev": "Řecký salát, bulka dýňová",
-    "meal_id": null
+    "meal_id": 60
   },
   {
     "datum": "15.12.2026",
     "variant": "O1",
     "nazev": "Hovězí maso vařené, rajská omáčka, těstoviny",
-    "meal_id": null
+    "meal_id": 20
   },
   {
     "datum": "15.12.2026",
     "variant": "O2",
     "nazev": "Mexické fazole s kuřecím masem, chléb",
-    "meal_id": null
+    "meal_id": 61
   },
   {
     "datum": "15.12.2026",
     "variant": "O3",
     "nazev": "Zeleninový salát s kuskusem a kuřecím masem, graham",
-    "meal_id": null
+    "meal_id": 62
   },
   {
     "datum": "16.12.2026",
     "variant": "O1",
     "nazev": "Vepřová pečeně pražská, brambory s petrželkou",
-    "meal_id": null
+    "meal_id": 63
   },
   {
     "datum": "16.12.2026",
@@ -87,43 +87,43 @@
     "datum": "16.12.2026",
     "variant": "O3",
     "nazev": "Marocký salát (těstoviny, kuřecí maso, kapie, salát, skořice)",
-    "meal_id": null
+    "meal_id": 64
   },
   {
     "datum": "17.12.2026",
     "variant": "O1",
     "nazev": "Vepřový guláš, houskový knedlík",
-    "meal_id": null
+    "meal_id": 65
   },
   {
     "datum": "17.12.2026",
     "variant": "O2",
     "nazev": "Filet z lososa, zelenina v páře, americké brambory",
-    "meal_id": null
+    "meal_id": 6
   },
   {
     "datum": "17.12.2026",
     "variant": "O3",
     "nazev": "Salát z červeného zelí s balkánským sýrem, chléb Pálava",
-    "meal_id": null
+    "meal_id": 66
   },
   {
     "datum": "18.12.2026",
     "variant": "O1",
     "nazev": "Holandský řízek, brambory s máslem, obloha",
-    "meal_id": null
+    "meal_id": 67
   },
   {
     "datum": "18.12.2026",
     "variant": "O2",
     "nazev": "Uzené vařené, křenová omáčka, knedlík",
-    "meal_id": null
+    "meal_id": 68
   },
   {
     "datum": "18.12.2026",
     "variant": "O3",
     "nazev": "Zeleninový salát se třemi druhy sýra, kaiserka",
-    "meal_id": null
+    "meal_id": 69
   },
   {
     "datum": "21.12.2026",
