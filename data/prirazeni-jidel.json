@@ -1,77 +1,5 @@
 [
   {
-    "datum": "10.12.2026",
-    "variant": "O1",
-    "nazev": "Hamburská kýta, houskový knedlík",
-    "meal_id": 52
-  },
-  {
-    "datum": "10.12.2026",
-    "variant": "O2",
-    "nazev": "Zapečené špagety s maso-zeleninovou směsí a sýrem",
-    "meal_id": 53
-  },
-  {
-    "datum": "10.12.2026",
-    "variant": "O3",
-    "nazev": "Vajíčkový salát, chléb Pálava",
-    "meal_id": 54
-  },
-  {
-    "datum": "11.12.2026",
-    "variant": "O1",
-    "nazev": "Smažená treska, brambory s máslem, obloha",
-    "meal_id": 55
-  },
-  {
-    "datum": "11.12.2026",
-    "variant": "O2",
-    "nazev": "Knedlíky s ovocnou náplní, polévané máslem",
-    "meal_id": 56
-  },
-  {
-    "datum": "11.12.2026",
-    "variant": "O3",
-    "nazev": "Zeleninový salát s kuřecím popkornem, pěčivo",
-    "meal_id": 57
-  },
-  {
-    "datum": "14.12.2026",
-    "variant": "O1",
-    "nazev": "Kuřecí nudličky na kari, jasmínová rýže",
-    "meal_id": 58
-  },
-  {
-    "datum": "14.12.2026",
-    "variant": "O2",
-    "nazev": "Vepřová játra na cibulce, bramborové plátky",
-    "meal_id": 59
-  },
-  {
-    "datum": "14.12.2026",
-    "variant": "O3",
-    "nazev": "Řecký salát, bulka dýňová",
-    "meal_id": 60
-  },
-  {
-    "datum": "15.12.2026",
-    "variant": "O1",
-    "nazev": "Hovězí maso vařené, rajská omáčka, těstoviny",
-    "meal_id": 20
-  },
-  {
-    "datum": "15.12.2026",
-    "variant": "O2",
-    "nazev": "Mexické fazole s kuřecím masem, chléb",
-    "meal_id": 61
-  },
-  {
-    "datum": "15.12.2026",
-    "variant": "O3",
-    "nazev": "Zeleninový salát s kuskusem a kuřecím masem, graham",
-    "meal_id": 62
-  },
-  {
     "datum": "16.12.2026",
     "variant": "O1",
     "nazev": "Vepřová pečeně pražská, brambory s petrželkou",
@@ -128,7 +56,7 @@
   {
     "datum": "21.12.2026",
     "variant": "O1",
-    "nazev": "Oběd 1",
+    "nazev": "Pikantní kuřecí směs, těstoviny",
     "meal_id": null
   },
   {
@@ -146,7 +74,7 @@
   {
     "datum": "22.12.2026",
     "variant": "O1",
-    "nazev": "Oběd 1",
+    "nazev": "Rozlítaný ptáček, dušená rýže",
     "meal_id": null
   },
   {
@@ -157,6 +85,204 @@
   },
   {
     "datum": "22.12.2026",
+    "variant": "O3",
+    "nazev": "Oběd 3",
+    "meal_id": null
+  },
+  {
+    "datum": "04.01.2027",
+    "variant": "O1",
+    "nazev": "Kuřecí stripsy, brambory s pažitkou, jogurtový dip",
+    "meal_id": null
+  },
+  {
+    "datum": "04.01.2027",
+    "variant": "O2",
+    "nazev": "Čočka na kyselo, vařené vejce, chléb, okurka",
+    "meal_id": null
+  },
+  {
+    "datum": "04.01.2027",
+    "variant": "O3",
+    "nazev": "Těstovinový salát s rajčaty, sýrem a bazalkou",
+    "meal_id": null
+  },
+  {
+    "datum": "05.01.2027",
+    "variant": "O1",
+    "nazev": "Srbské rizoto (maso vepřové), zelný salát s křenem",
+    "meal_id": null
+  },
+  {
+    "datum": "05.01.2027",
+    "variant": "O2",
+    "nazev": "Kuřecí prsa na paprice, těstoviny",
+    "meal_id": null
+  },
+  {
+    "datum": "05.01.2027",
+    "variant": "O3",
+    "nazev": "Zeleninový salát s cibulovými kroužky, dalamánek",
+    "meal_id": null
+  },
+  {
+    "datum": "06.01.2027",
+    "variant": "O1",
+    "nazev": "Uzené vařené, brambory s cibulkou, okurka",
+    "meal_id": null
+  },
+  {
+    "datum": "06.01.2027",
+    "variant": "O2",
+    "nazev": "Moravský vrabec, kysané zelí, knedlík (houskový + celozrnný)",
+    "meal_id": null
+  },
+  {
+    "datum": "06.01.2027",
+    "variant": "O3",
+    "nazev": "Těstovinový salát s tuňákem a vejcem",
+    "meal_id": null
+  },
+  {
+    "datum": "07.01.2027",
+    "variant": "O1",
+    "nazev": "Kuřecí stehno na bylinkách, jasmínová rýže",
+    "meal_id": null
+  },
+  {
+    "datum": "07.01.2027",
+    "variant": "O2",
+    "nazev": "Filet ze sumečka afrického, baby mrkev v páře, bramborové plátky",
+    "meal_id": null
+  },
+  {
+    "datum": "07.01.2027",
+    "variant": "O3",
+    "nazev": "Míchaný zeleninový salát se třemi druhy sýra, česneková bagetka",
+    "meal_id": null
+  },
+  {
+    "datum": "08.01.2027",
+    "variant": "O1",
+    "nazev": "Plněný kuřecí řízek, brambory s máslem, obloha",
+    "meal_id": null
+  },
+  {
+    "datum": "08.01.2027",
+    "variant": "O2",
+    "nazev": "Buchtičky s krémem (u nás s láskou pečené)",
+    "meal_id": null
+  },
+  {
+    "datum": "08.01.2027",
+    "variant": "O3",
+    "nazev": "Těstovinový salát se sušenými rajčaty a mozzarellou",
+    "meal_id": null
+  },
+  {
+    "datum": "11.01.2027",
+    "variant": "O1",
+    "nazev": "Oběd 1",
+    "meal_id": null
+  },
+  {
+    "datum": "11.01.2027",
+    "variant": "O2",
+    "nazev": "Oběd 2",
+    "meal_id": null
+  },
+  {
+    "datum": "11.01.2027",
+    "variant": "O3",
+    "nazev": "Oběd 3",
+    "meal_id": null
+  },
+  {
+    "datum": "12.01.2027",
+    "variant": "O1",
+    "nazev": "Oběd 1",
+    "meal_id": null
+  },
+  {
+    "datum": "12.01.2027",
+    "variant": "O2",
+    "nazev": "Oběd 2",
+    "meal_id": null
+  },
+  {
+    "datum": "12.01.2027",
+    "variant": "O3",
+    "nazev": "Oběd 3",
+    "meal_id": null
+  },
+  {
+    "datum": "13.01.2027",
+    "variant": "O1",
+    "nazev": "Oběd 1",
+    "meal_id": null
+  },
+  {
+    "datum": "13.01.2027",
+    "variant": "O2",
+    "nazev": "Oběd 2",
+    "meal_id": null
+  },
+  {
+    "datum": "13.01.2027",
+    "variant": "O3",
+    "nazev": "Oběd 3",
+    "meal_id": null
+  },
+  {
+    "datum": "14.01.2027",
+    "variant": "O1",
+    "nazev": "Oběd 1",
+    "meal_id": null
+  },
+  {
+    "datum": "14.01.2027",
+    "variant": "O2",
+    "nazev": "Oběd 2",
+    "meal_id": null
+  },
+  {
+    "datum": "14.01.2027",
+    "variant": "O3",
+    "nazev": "Oběd 3",
+    "meal_id": null
+  },
+  {
+    "datum": "15.01.2027",
+    "variant": "O1",
+    "nazev": "Oběd 1",
+    "meal_id": null
+  },
+  {
+    "datum": "15.01.2027",
+    "variant": "O2",
+    "nazev": "Oběd 2",
+    "meal_id": null
+  },
+  {
+    "datum": "15.01.2027",
+    "variant": "O3",
+    "nazev": "Oběd 3",
+    "meal_id": null
+  },
+  {
+    "datum": "18.01.2027",
+    "variant": "O1",
+    "nazev": "Oběd 1",
+    "meal_id": null
+  },
+  {
+    "datum": "18.01.2027",
+    "variant": "O2",
+    "nazev": "Oběd 2",
+    "meal_id": null
+  },
+  {
+    "datum": "18.01.2027",
     "variant": "O3",
     "nazev": "Oběd 3",
     "meal_id": null
